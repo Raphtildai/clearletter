@@ -121,8 +121,8 @@ export function App() {
       )}
 
       <footer>
-        Clearletter explains letters; it is not legal advice. Facts marked <em>unverified</em> could not be found on the
-        page. Always check dates and amounts on the letter itself.
+        Clearletter explains letters; it is not legal advice. Facts marked <em>Not found on page</em> could not be found on the
+        letter. Always check dates and amounts on the letter itself.
       </footer>
     </div>
   );

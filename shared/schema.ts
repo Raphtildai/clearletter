@@ -28,7 +28,7 @@ export const FactSchema = z.object({
 });
 
 export const AnalysisSchema = z.object({
-  is_letter: z.boolean().describe("False if the image is not an official letter, notice, bill or form"),
+  is_letter: z.boolean().describe("False if the input is not an official letter, notice, bill, form, or an email from an organisation about such a matter"),
   readable: z.enum(["good", "partial", "poor"]),
   language: z.string().describe("Language of the letter, in English, e.g. 'Hungarian'"),
   document_type: z.string().describe("In the output language, e.g. 'Request for missing documents'"),
@@ -58,6 +58,15 @@ export interface Box {
   y: number;
   w: number;
   h: number;
+  /** Index into AnalyzeResponse.pages (0 when there is only one page). */
+  page?: number;
+}
+
+/** A highlighted character range in a text page (an email). */
+export interface Span {
+  page: number;
+  start: number;
+  end: number;
 }
 
 export interface OcrWord {
@@ -65,6 +74,10 @@ export interface OcrWord {
   confidence: number;
   box: Box;
   line: number;
+  page?: number;
+  /** Character offsets, for words that come from text (emails) rather than from OCR. */
+  start?: number;
+  end?: number;
 }
 
 export type VerifyStatus = "verified" | "partial" | "unverified";
@@ -76,6 +89,7 @@ export interface FactCheck {
   valueConsistent: boolean | null;
   status: VerifyStatus;
   boxes: Box[];
+  spans: Span[];
   note: string | null;
 }
 
@@ -83,9 +97,13 @@ export interface CheckedFact extends Fact {
   check: FactCheck;
 }
 
+export type Page =
+  | { kind: "image"; label: string; width: number; height: number; dataUrl: string }
+  | { kind: "email"; label: string; from: string; to: string; subject: string; date: string | null; text: string };
+
 export interface AnalyzeResponse {
   analysis: Omit<Analysis, "facts"> & { facts: CheckedFact[] };
-  image: { width: number; height: number; dataUrl: string };
+  pages: Page[];
   ocr: { wordCount: number; meanConfidence: number };
   timings: { ocrMs: number; modelMs: number; totalMs: number };
   model: string;

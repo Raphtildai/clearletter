@@ -1,18 +1,20 @@
 # Clearletter
 
-Photograph an official letter in any language. Clearletter tells you what it says, what you must do and by when, and drafts a reply. Every fact is checked against the page before you rely on it.
+Photograph an official letter in any language (one photo per page, up to 6 pages), or bring the email it came in. Clearletter tells you what it says, what you must do and by when, and drafts a reply. Every fact is checked against the original before you rely on it.
 
 Built for people who get letters they can't fully read: international students and other newcomers dealing with immigration offices, tax authorities, landlords, utilities and universities.
 
 ## What it does
 
-1. **Reads the page twice, independently.** Tesseract OCR reads the words and their positions. Claude (`claude-opus-5-5`) reads the photo and returns a structured explanation: urgency, summary, steps to take, key facts, a draft reply and anything it was unsure about.
+1. **Reads the letter twice, independently.** Tesseract OCR reads the words and their positions on each page. Claude (`claude-opus-5-5`) reads all the pages together, plus the email if there is one, and returns a structured explanation: urgency, summary, steps to take, key facts, a draft reply and anything it was unsure about.
 2. **Makes Claude show its evidence.** Each fact (deadline, amount, case number, consequence) must come with the exact words from the letter, in the original language.
-3. **Checks the evidence.** The server fuzzy-matches each quote against the OCR words. This tolerates lost accents and OCR typos, but a number must match exactly. It then checks that the date or amount Claude extracted is actually written in that quote. The result is one of three labels:
-   - **✓ Found on page:** highlighted on the photo.
+3. **Checks the evidence.** The server fuzzy-matches each quote against the OCR words of every page, or against the email text. This tolerates lost accents and OCR typos, but a number must match exactly. It then checks that the date or amount Claude extracted is actually written in that quote. The result is one of three labels:
+   - **✓ Found in the original:** highlighted on the right page, or in the email text.
    - **◐ Partly found:** for example, the sentence is real but the date doesn't match. Shown with a warning.
-   - **✗ Not found on page:** treat it with care.
+   - **✗ Not found in the original:** treat it with care.
 4. **Turns deadlines into calendar events** (.ics, with a reminder two days before). Facts that could not be fully verified carry a warning inside the event.
+
+**Inputs:** photos (one per page, reorder before sending), an email saved as `.eml` (its image attachments become extra pages; other attachments are listed as not read), or email text pasted in (From, Subject and Date lines are used if present, also in German and Hungarian). They can be combined, for example an email plus photos of the printed letter.
 
 A deadline like "within 15 days of receipt" stays relative. Clearletter never invents a calendar date for it.
 
@@ -30,7 +32,7 @@ Production: `npm run build && npm start`, or `docker build -t clearletter . && d
 
 | Command | What it checks | Needs key |
 |---|---|---|
-| `npm test` | Unit tests for quote matching, date parsing (HU/EN/DE formats), amounts, status rules | no |
+| `npm test` | Unit tests for quote matching, date parsing (HU/EN/DE formats), amounts, status rules, highlights across pages and in email text, `.eml` and pasted email parsing | no |
 | `npm run eval:grounding` | OCR + verification on 9 fictional letters, including blurred and tilted photos: true quotes must verify and invented quotes must not | no |
 | `npm run eval` | Full pipeline: dates, amounts, relative deadlines, urgency, a letter with a hidden instruction for AI, a non-letter | yes |
 
@@ -38,7 +40,7 @@ Results are written to `eval/grounding-results.md` and `eval/results.md`. The sa
 
 ## Limits
 
-- Images only (JPG, PNG, WebP), one page at a time. PDFs and multi-page letters are not handled yet.
+- PDFs are not read yet: take a photo or screenshot of each page. Up to 6 pages per letter.
 - OCR covers English, Hungarian and German (`OCR_LANGS`). In other languages, Claude still reads the letter, but its facts will show as "not found" because the OCR has nothing to match them against.
 - Verification proves a fact is **on the page**, not that Claude **understood** it correctly. A real quote paired with a wrong explanation would still show as verified.
 - Handwriting and very poor photos lower OCR quality, so more facts show as "partly found" or "not found". The tool then becomes more cautious, but it does not become wrong.
@@ -46,7 +48,7 @@ Results are written to `eval/grounding-results.md` and `eval/results.md`. The sa
 
 ## Privacy
 
-Images are processed in memory and never stored. They are sent to the Anthropic API for analysis.
+Photos and emails are processed in memory and never stored. They are sent to the Anthropic API for analysis.
 
 ## Stack
 

@@ -1,4 +1,4 @@
-import type { Box, Fact, FactCheck, OcrWord, VerifyStatus } from "./schema.js";
+import type { Span, Box, Fact, FactCheck, OcrWord, VerifyStatus } from "./schema.js";
 
 /** Lowercase, drop accents (OCR often loses them) and punctuation. */
 export function normalizeToken(s: string): string {
@@ -110,13 +110,15 @@ export function matchQuote(quote: string, words: OcrWord[]): QuoteMatch {
   return best;
 }
 
-/** One highlight rectangle per OCR line the quote touches. */
+/** One highlight rectangle per OCR line the quote touches, on the page it is on. */
 export function boxesFor(wordIndexes: number[], words: OcrWord[]): Box[] {
-  const byLine = new Map<number, Box>();
+  const byLine = new Map<string, Box>();
   for (const i of wordIndexes) {
-    const { box, line } = words[i];
-    const cur = byLine.get(line);
-    if (!cur) byLine.set(line, { ...box });
+    const { box, line, page = 0, start } = words[i];
+    if (start !== undefined) continue; // text words are highlighted as spans
+    const key = `${page}:${line}`;
+    const cur = byLine.get(key);
+    if (!cur) byLine.set(key, { ...box, page });
     else {
       const x1 = Math.max(cur.x + cur.w, box.x + box.w);
       const y1 = Math.max(cur.y + cur.h, box.y + box.h);
@@ -127,6 +129,32 @@ export function boxesFor(wordIndexes: number[], words: OcrWord[]): Box[] {
     }
   }
   return [...byLine.values()];
+}
+
+/** Character ranges for matched words that came from text, merging neighbours on the same line. */
+export function spansFor(wordIndexes: number[], words: OcrWord[]): Span[] {
+  const spans: (Span & { line: number })[] = [];
+  for (const i of [...wordIndexes].sort((a, b) => a - b)) {
+    const { start, end, page = 0, line } = words[i];
+    if (start === undefined || end === undefined) continue;
+    const last = spans.at(-1);
+    if (last && last.page === page && last.line === line && start - last.end <= 40) last.end = end;
+    else spans.push({ page, start, end, line });
+  }
+  return spans.map(({ page, start, end }) => ({ page, start, end }));
+}
+
+/** Words of a text source (an email), with offsets so a matched quote can be highlighted in place. */
+export function textWords(text: string, page: number): OcrWord[] {
+  const out: OcrWord[] = [];
+  let line = 0;
+  let last = 0;
+  for (const m of text.matchAll(/\S+/g)) {
+    line += (text.slice(last, m.index).match(/\n/g) ?? []).length;
+    last = m.index;
+    out.push({ text: m[0], confidence: 100, line, page, start: m.index, end: m.index + m[0].length, box: { x: 0, y: 0, w: 0, h: 0 } });
+  }
+  return out;
 }
 
 const MONTHS: Record<string, number> = {};
@@ -209,13 +237,14 @@ export function checkFact(fact: Fact, words: OcrWord[]): FactCheck {
     note ??= `The number ${match.missingNumbers.join(", ")} in this quote is not on the page.`;
   }
   if (value.ok === false && status === "verified") status = "partial";
-  if (status === "unverified" && !note) note = "These words could not be found on the page. Treat this fact with care.";
+  if (status === "unverified" && !note) note = "These words could not be found in the letter. Treat this fact with care.";
   if (status === "partial" && !note) note = "Only part of the quoted text was found on the page.";
   return {
     quoteScore: Math.round(match.score * 100) / 100,
     valueConsistent: value.ok,
     status,
     boxes: status === "unverified" ? [] : boxesFor(match.wordIndexes, words),
+    spans: status === "unverified" ? [] : spansFor(match.wordIndexes, words),
     note,
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkFact, extractDates, matchQuote, quoteDigits, amountDigits } from "./grounding.js";
+import { checkFact, extractDates, matchQuote, quoteDigits, amountDigits, textWords } from "./grounding.js";
 import type { Fact, OcrWord } from "./schema.js";
 
 function words(text: string, line = 0): OcrWord[] {
@@ -86,5 +86,40 @@ describe("checkFact", () => {
     const c = checkFact(fact({ kind: "amount", value: "HUF 5000", quote: "Késedelmi díj: 5 000 Ft" }), page);
     expect(c.status).toBe("unverified");
     expect(c.boxes).toHaveLength(0);
+  });
+});
+
+describe("text sources (emails)", () => {
+  const text = "Sehr geehrte Mieterin,\n\nbitte vereinbaren Sie bis spätestens 14.12.2026 einen Ersatztermin.\nGebühr: 35,00 EUR.";
+  const ws = textWords(text, 1);
+  const fact = (quote: string, value = "x"): Fact => ({ id: "f1", kind: "deadline", label: "", value, date: null, quote, explanation: "" });
+
+  it("keeps character offsets and the page", () => {
+    expect(ws[0]).toMatchObject({ text: "Sehr", start: 0, end: 4, page: 1, line: 0 });
+    expect(text.slice(ws[3].start, ws[3].end)).toBe("bitte");
+    expect(ws[3].line).toBe(2);
+  });
+
+  it("highlights a verified quote as one span, not boxes", () => {
+    const c = checkFact(fact("bis spätestens 14.12.2026 einen Ersatztermin"), ws);
+    expect(c.status).toBe("verified");
+    expect(c.boxes).toEqual([]);
+    expect(c.spans).toHaveLength(1);
+    expect(text.slice(c.spans[0].start, c.spans[0].end)).toBe("bis spätestens 14.12.2026 einen Ersatztermin.");
+  });
+
+  it("still catches a wrong number in an email", () => {
+    expect(checkFact(fact("bis spätestens 15.12.2026 einen Ersatztermin"), ws).status).not.toBe("verified");
+  });
+});
+
+describe("several pages", () => {
+  it("puts each highlight on the page its words are on", () => {
+    const p0 = words("Page one text here", 0).map((w) => ({ ...w, page: 0 }));
+    const p1 = words("Pay 48350 HUF by Friday", 0).map((w) => ({ ...w, page: 1 }));
+    const c = checkFact({ id: "f", kind: "amount", label: "", value: "HUF 48350", date: null, quote: "Pay 48350 HUF by Friday", explanation: "" }, [...p0, ...p1]);
+    expect(c.status).toBe("verified");
+    expect(c.boxes).toHaveLength(1);
+    expect(c.boxes[0].page).toBe(1);
   });
 });

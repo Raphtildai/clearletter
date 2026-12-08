@@ -4,6 +4,8 @@ Photograph an official letter in any language (one photo per page, up to 6 pages
 
 Built for people who get letters they can't fully read: international students and other newcomers dealing with immigration offices, tax authorities, landlords, utilities and universities.
 
+![A two-page Hungarian letter explained, with each fact highlighted where it was found](docs/screenshots/2-hungarian-letter-two-pages.png)
+
 ## What it does
 
 1. **Reads the letter twice, independently.** Tesseract OCR reads the words and their positions on each page. Claude (`claude-opus-5-5`) reads all the pages together, plus the email if there is one, and returns a structured explanation: urgency, summary, steps to take, key facts, a draft reply and anything it was unsure about.

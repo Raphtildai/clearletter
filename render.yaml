@@ -1,0 +1,17 @@
+# Render blueprint: New → Blueprint → pick this repo, then paste ANTHROPIC_API_KEY when asked.
+services:
+  - type: web
+    name: clearletter
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      - key: RATE_LIMIT_PER_HOUR
+        value: "15"
+      - key: DAILY_LIMIT
+        value: "200"

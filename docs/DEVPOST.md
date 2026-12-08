@@ -1,6 +1,6 @@
 # Clearletter: Devpost submission text
 
-Paste each section into the matching Devpost field. Replace every `[EDIT: …]`.
+Paste each section into the matching Devpost field.
 
 ---
 
@@ -98,17 +98,17 @@ TypeScript, React, Vite, Node.js, Express, Anthropic API (`claude-opus-5-5`, str
 ## AI assistance disclosure
 
 - **In the product:** Claude (Anthropic API) reads the letter and writes the explanation, as described above.
-- **In building it:** I used Claude Code, an AI coding assistant, to write much of the code, the tests and the sample letters. I chose the problem, made the design decisions, reviewed the output and tested it end to end. [EDIT: adjust this to describe your own share accurately.]
+- **In building it:** I built Clearletter alone, using Claude Code (an AI coding assistant) throughout to write code, tests and the fictional sample letters. I chose the problem and the features, made the design decisions, reviewed the results and tested everything end to end.
 
 ## Team
 
-[EDIT: Raphael Tildai: solo. Product idea, design, development, testing.]
+Raphael Tildai, solo: idea, design, development, testing and deployment.
 
 ## Links
 
-- Code: [EDIT: GitHub URL]
-- Live demo: [EDIT: URL, or remove]
-- Video: [EDIT: YouTube / Vimeo URL]
+- Code: https://github.com/Raphtildai/clearletter
+- Live demo: LIVE_URL
+- Video: VIDEO_URL
 
 ## Screenshots (in `docs/screenshots/`)
 

@@ -30,6 +30,8 @@ npm run dev                 # web on :5173, API on :8787
 
 Production: `npm run build && npm start`, or `docker build -t clearletter . && docker run -p 8787:8787 --env-file .env clearletter`.
 
+**Deploy on Render:** New → Blueprint → choose this repo (it reads `render.yaml`) and paste `ANTHROPIC_API_KEY`. It runs in 512 MB (peak about 265 MB while reading two pages). A public demo is capped at `RATE_LIMIT_PER_HOUR` per visitor and `DAILY_LIMIT` in total, to protect the API credits.
+
 ## Tests and evals
 
 | Command | What it checks | Needs key |

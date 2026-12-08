@@ -8,18 +8,30 @@ import { parseEml, parsePasted } from "./email.js";
 import { MAX_PAGES, runPipeline, type PipelineInput } from "./pipeline.js";
 
 const app = express();
+// Behind a host's load balancer (Render, Fly, cPanel), set TRUST_PROXY to the number of proxies
+// so the per-visitor limit sees real client IPs. Left off, nobody can fake their IP.
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 12 * 1024 * 1024, files: MAX_PAGES + 1, fieldSize: 200_000 } });
 const PORT = Number(process.env.PORT ?? 8787);
 
 // A public demo pays for every call: cap requests per IP.
 const LIMIT = Number(process.env.RATE_LIMIT_PER_HOUR ?? 15);
 const hits = new Map<string, number[]>();
+// And a cap for everyone together, so a public link can't drain the API credits.
+const DAILY_LIMIT = Number(process.env.DAILY_LIMIT ?? 200);
+let day = "";
+let today = 0;
+
 function allowed(ip: string): boolean {
   const now = Date.now();
+  const d = new Date(now).toISOString().slice(0, 10);
+  if (d !== day) [day, today] = [d, 0];
+  if (today >= DAILY_LIMIT) return false;
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3600_000);
   if (recent.length >= LIMIT) return false;
   recent.push(now);
   hits.set(ip, recent);
+  today++;
   return true;
 }
 
@@ -57,7 +69,7 @@ app.post("/api/analyze", upload.array("files", MAX_PAGES + 1), async (req, res) 
   } catch (e) {
     return res.status(400).json({ error: e instanceof Error ? e.message : String(e) });
   }
-  if (!allowed(req.ip ?? "?")) return res.status(429).json({ error: "Demo limit reached for this hour. Try again later." });
+  if (!allowed(req.ip ?? "?")) return res.status(429).json({ error: "The demo has reached its limit for now. Please try again later." });
   const lang = LANGUAGES.includes(req.body.language) ? req.body.language : "English";
   try {
     res.json(await runPipeline(input, lang));
@@ -83,6 +95,7 @@ app.use("/api", (err: unknown, _req: express.Request, res: express.Response, _ne
   res.status(400).json({ error: msg });
 });
 
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.get("/api/languages", (_req, res) => res.json(LANGUAGES));
 
 const dist = path.resolve("dist");

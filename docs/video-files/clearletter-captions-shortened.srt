@@ -1,0 +1,83 @@
+1
+00:00:00,000 --> 00:00:06,000
+I'm an international student in Budapest. Official letters arrive in Hungarian, with deadlines and fees.
+
+2
+00:00:06,000 --> 00:00:13,000
+This one is a fictional two-page letter from the immigration office.
+
+3
+00:00:13,000 --> 00:00:25,000
+Translation apps give me text. Chatbots give confident summaries that can be wrong. I need to know what to do, and whether to trust it.
+
+4
+00:00:25,000 --> 00:00:31,000
+Clearletter: add a photo of each page, up to six.
+
+5
+00:00:31,000 --> 00:00:38,000
+Pages can be reordered. Nothing is stored.
+
+6
+00:00:38,000 --> 00:00:44,000
+OCR reads the words. Claude reads the meaning. Then every fact is checked against the page.
+
+7
+00:00:44,000 --> 00:00:49,000
+(Waiting time shortened.)
+
+8
+00:00:49,000 --> 00:00:54,000
+The result. Urgency first: Act now.
+
+9
+00:00:54,000 --> 00:01:02,000
+Three documents are missing. Send them within 15 days of receiving the letter, and pay a 7,500 HUF fee.
+
+10
+00:01:02,000 --> 00:01:07,000
+Steps to take, each linked to its deadline.
+
+11
+00:01:07,000 --> 00:01:17,000
+Every fact quotes the letter. Code checks each quote against what OCR read and highlights it on the page.
+
+12
+00:01:17,000 --> 00:01:22,000
+Numbers must match exactly. "Within 15 days of receipt" stays relative: no invented date.
+
+13
+00:01:22,000 --> 00:01:32,000
+Worth asking: what the letter leaves unclear, like how to pay the fee.
+
+14
+00:01:32,000 --> 00:01:42,000
+A draft reply in Hungarian, with [placeholders] for details it doesn't know.
+
+15
+00:01:42,000 --> 00:01:47,000
+It also says what it could not be sure about.
+
+16
+00:01:47,000 --> 00:01:53,000
+All 11 facts were found in the original letter.
+
+17
+00:01:53,000 --> 00:02:01,000
+Letters also arrive by email: upload an .eml file or paste the text.
+
+18
+00:02:01,000 --> 00:02:03,000
+(Waiting time shortened.)
+
+19
+00:02:03,000 --> 00:02:10,000
+Same checks for an email: every fact is highlighted right in the text.
+
+20
+00:02:10,000 --> 00:02:15,000
+Meter reading on 18 December. Can't be home? Rebook by 14 December, or a second visit costs EUR 35.
+
+21
+00:02:15,000 --> 00:02:19,700
+Clearletter: understand any official letter, and check every fact. clearletter-lioi.onrender.com

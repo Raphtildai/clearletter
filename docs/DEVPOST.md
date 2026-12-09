@@ -108,7 +108,7 @@ Raphael Tildai, solo: idea, design, development, testing and deployment.
 
 - Code: https://github.com/Raphtildai/clearletter
 - Live demo: https://clearletter-lioi.onrender.com (free hosting: the first visit after a quiet spell takes about a minute to wake up)
-- Video: VIDEO_URL
+- Video: https://youtu.be/N1y7rgjlCoM
 
 ## Screenshots (in `docs/screenshots/`)
 
